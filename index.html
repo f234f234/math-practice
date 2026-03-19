@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小数学家 - 竖式除法练习</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg: #EEF2FF;
+            --card: #FFFFFF;
+            --text: #1F2937;
+            --line: #4B5563;
+        }
+        body {
+            font-family: 'Comic Sans MS', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 0%, #E0E7FF 0%, transparent 70%);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            color: var(--primary);
+            text-shadow: 2px 2px 4px rgba(79, 70, 229, 0.15);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            color: #6B7280;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        .controls {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            background: var(--card);
+            padding: 1rem 2rem;
+            border-radius: 999px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.025);
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.8rem;
+            font-size: 1.1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .btn-check {
+            background-color: #10B981;
+        }
+        .btn-check:hover {
+            background-color: #059669;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .grid-wrapper {
+            background: var(--card);
+            padding: 3rem 4rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+        .grid-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, #4F46E5, #ec4899);
+        }
+        .grid-container {
+            display: grid;
+            gap: 6px;
+            margin: 0 auto;
+        }
+        .cell-static {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text);
+            width: 3.5rem;
+            height: 3.5rem;
+        }
+        .cell-input {
+            width: 3.2rem;
+            height: 3.2rem;
+            font-size: 2.2rem;
+            text-align: center;
+            border: 3px solid #E5E7EB;
+            border-radius: 12px;
+            font-family: inherit;
+            color: #3B82F6;
+            font-weight: 800;
+            transition: all 0.2s;
+            padding: 0;
+            background: #F9FAFB;
+        }
+        .cell-input:focus {
+            border-color: var(--primary);
+            background: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+            transform: scale(1.05);
+        }
+        .cell-input.correct {
+            border-color: #10B981;
+            background-color: #D1FAE5;
+            color: #047857;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .cell-input.wrong {
+            border-color: #EF4444;
+            background-color: #FEE2E2;
+            color: #B91C1C;
+            animation: shake 0.4s ease-in-out;
+        }
+        .line-bottom {
+            border-bottom: 4px solid var(--line);
+            height: 100%;
+            width: 100%;
+            pointer-events: none;
+            margin-bottom: -4px; /* offset the border thickness */
+        }
+        .bracket-start {
+            border-top: 4px solid var(--line);
+            border-left: 4px solid var(--line);
+            border-top-left-radius: 16px;
+        }
+        .bracket-top {
+            border-top: 4px solid var(--line);
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #4B5563;
+            cursor: pointer;
+            user-select: none;
+        }
+        input[type="checkbox"] {
+            width: 1.4rem;
+            height: 1.4rem;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ 竖式除法大挑战 ✨</h1>
+    <div class="subtitle">小小数学家，快来填上缺失的数字吧！</div>
+    
+    <div class="controls">
+        <label class="checkbox-label" title="开启后题目将没有余数">
+            <input type="checkbox" id="no-rem" checked>
+            整除阶段 (无余数)
+        </label>
+        <button onclick="generateNew()" title="生成一道新题目">🎲 换一题</button>
+        <button onclick="checkAnswers()" class="btn-check" title="检查你的答案">✅ 检查答案</button>
+    </div>
+
+    <div class="grid-wrapper">
+        <div id="workspace"></div>
+    </div>
+
+    <script>
+        function generateGrid(N_str, D_int) {
+            let L = N_str.length;
+            let gridRows = []; 
+            let divColOffset = 1; 
+            
+            let D_str = D_int.toString();
+            
+            // Divisor
+            gridRows.push({ r: 1, c: 0, char: D_str, static: true });
+            
+            // Dividend layout with bracket
+            for (let c=0; c<L; c++) {
+                let classes = ['cell-static'];
+                if (c === 0) classes.push('bracket-start');
+                else classes.push('bracket-top');
+                
+                gridRows.push({ r: 1, c: divColOffset + c, char: N_str[c], static: true, extraClasses: classes });
+            }
+            
+            let dividend_row = 1;
+            let cur_str = "";
+            let first_step = true;
+            let lines = []; 
+            let empty_cells_added_for_spacing = new Set();
+            
+            for (let i = 0; i < L; i++) {
+                cur_str += N_str[i];
+                let cur_val = parseInt(cur_str, 10);
+                let write_col = divColOffset + i;
+                
+                if (first_step && cur_val < D_int && i < L - 1) {
+                    continue;
+                }
+                
+                if (!first_step && cur_val < D_int) {
+                    // write 0 in quotient
+                    gridRows.push({ r: 0, c: write_col, char: '0', static: false });
+                    // Bring down the current digit to the remainder row
+                    gridRows.push({ r: dividend_row, c: write_col, char: N_str[i], static: false });
+                    continue;
+                }
+                
+                let q = Math.floor(cur_val / D_int);
+                let prod = q * D_int;
+                let rem = cur_val - prod;
+                
+                // Quotient digit
+                gridRows.push({ r: 0, c: write_col, char: q.toString(), static: false });
+                
+                // Bring down digit if not at the first dividend row
+                if (dividend_row > 1) {
+                    gridRows.push({ r: dividend_row, c: write_col, char: N_str[i], static: false });
+                }
+                
+                // Product digits
+                let prod_str = prod.toString();
+                for (let j = 0; j < prod_str.length; j++) {
+                    gridRows.push({ r: dividend_row + 1, c: write_col - prod_str.length + 1 + j, char: prod_str[j], static: false });
+                }
+                
+                // Line underneath product
+                let max_len = Math.max(prod_str.length, cur_str.length);
+                let c_start = write_col - max_len + 1;
+                lines.push({ r: dividend_row + 1, c_start: c_start, c_end: write_col });
+                
+                // Remainder digits
+                if (i === L - 1) {
+                    // print at the end regardless of whether it's 0
+                    let rem_str = rem.toString();
+                    for (let j = 0; j < rem_str.length; j++) {
+                        gridRows.push({ r: dividend_row + 2, c: write_col - rem_str.length + 1 + j, char: rem_str[j], static: false });
+                    }
+                } else {
+                    if (rem > 0) {
+                        let rem_str = rem.toString();
+                        for (let j = 0; j < rem_str.length; j++) {
+                            gridRows.push({ r: dividend_row + 2, c: write_col - rem_str.length + 1 + j, char: rem_str[j], static: false });
+                        }
+                    }
+                }
+                
+                cur_str = rem === 0 ? "" : rem.toString();
+                first_step = false;
+                dividend_row += 2;
+            }
+            
+            return { cells: gridRows, lines: lines, max_c: divColOffset + L };
+        }
+
+        function renderGrid(N_str, D_int) {
+            const workspace = document.getElementById('workspace');
+            workspace.innerHTML = '';
+            
+            const { cells, lines, max_c } = generateGrid(N_str, D_int);
+            
+            const container = document.createElement('div');
+            container.className = 'grid-container';
+            container.style.gridTemplateColumns = `repeat(${max_c}, 3.5rem)`;
+            
+            // Render lines first, behind cells
+            lines.forEach(line => {
+                const el = document.createElement('div');
+                el.className = 'line-bottom';
+                el.style.gridArea = `${line.r + 1} / ${line.c_start + 1} / ${line.r + 1} / ${line.c_end + 2}`;
+                container.appendChild(el);
+            });
+            
+            // Sort cells by row, col for tabindex logical ordering
+            cells.sort((a,b) => {
+                if(a.r !== b.r) return a.r - b.r;
+                return a.c - b.c;
+            });
+            
+            // Render cells
+            cells.forEach((cell, idx) => {
+                const el = document.createElement('div');
+                el.style.gridArea = `${cell.r + 1} / ${cell.c + 1}`;
+                
+                if (cell.static) {
+                    el.className = cell.extraClasses ? cell.extraClasses.join(' ') : 'cell-static';
+                    el.textContent = cell.char;
+                } else {
+                    el.className = 'cell-static'; 
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.maxLength = 1;
+                    inp.className = 'cell-input';
+                    inp.dataset.ans = cell.char;
+                    
+                    // Input restrictions to numbers only
+                    inp.addEventListener('keydown', function(e) {
+                        // Allow navigation and numbers
+                        if (!/^[0-9]$/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Enter') {
+                            e.preventDefault();
+                        }
+                    });
+                    
+                    // Auto-advance logic
+                    inp.addEventListener('input', function() {
+                        this.classList.remove('correct', 'wrong');
+                        // Replace any non-numeric character
+                        this.value = this.value.replace(/[^0-9]/g, '');
+                        if(this.value.length === 1) {
+                            let inputs = Array.from(document.querySelectorAll('.cell-input'));
+                            let currentIdx = inputs.indexOf(this);
+                            if(currentIdx > -1 && currentIdx < inputs.length - 1) {
+                                inputs[currentIdx+1].focus();
+                            }
+                        }
+                    });
+                    
+                    // Allow Enter to check answers
+                    inp.addEventListener('keyup', function(e) {
+                        if(e.key === 'Enter') checkAnswers();
+                    });
+                    
+                    // Clear cell state on focus
+                    inp.addEventListener('focus', function() {
+                        this.classList.remove('correct', 'wrong');
+                    });
+                    
+                    el.appendChild(inp);
+                }
+                container.appendChild(el);
+            });
+            
+            workspace.appendChild(container);
+
+            // Focus top-left most empty input
+            const firstInput = document.querySelector('.cell-input');
+            if(firstInput) firstInput.focus();
+        }
+
+        function generateNew() {
+            let divisor = Math.floor(Math.random() * 8) + 2; 
+            let is3Digit = Math.random() > 0.5;
+            let dividend;
+            let noRemainder = document.getElementById('no-rem').checked;
+            
+            if (is3Digit) {
+                dividend = Math.floor(Math.random() * 900) + 100;
+            } else {
+                dividend = Math.floor(Math.random() * 90) + 10;
+            }
+            
+            if (noRemainder) {
+                dividend = Math.floor(dividend / divisor) * divisor;
+                if (dividend < 10) dividend += divisor * 10; 
+                if (is3Digit && dividend < 100) dividend += divisor * 10 * (Math.floor(Math.random()*8)+1); 
+            }
+            
+            renderGrid(dividend.toString(), divisor);
+        }
+
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('.cell-input');
+            let allCorrect = true;
+            let hasEmpty = false;
+            
+            inputs.forEach(inp => {
+                inp.classList.remove('correct', 'wrong');
+                if (inp.value === '') {
+                    hasEmpty = true;
+                    allCorrect = false;
+                } else if (inp.value === inp.dataset.ans) {
+                    inp.classList.add('correct');
+                } else {
+                    inp.classList.add('wrong');
+                    allCorrect = false;
+                }
+            });
+            
+            if (allCorrect && !hasEmpty) {
+                setTimeout(() => {
+                    // Small visual celebration
+                    const container = document.querySelector('.grid-container');
+                    container.style.transform = 'scale(1.02)';
+                    container.style.transition = 'transform 0.3s ease';
+                    setTimeout(() => container.style.transform = 'scale(1)', 300);
+                    alert("🎉 太棒了，小数学家！你全部答对啦！🎉");
+                }, 100);
+            } else if (hasEmpty) {
+                // Focus first empty input
+                for(let inp of inputs) {
+                    if (inp.value === '') {
+                        inp.focus();
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', generateNew);
+    </script>
+</body>
+</html>
